@@ -3,11 +3,12 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 /**
  * Maps vertical scroll (via GSAP ScrollTrigger horizontal pinning),
- * horizontal trackpad gestures, and pointer drag onto continuous horizontal
- * movement of the card track.
+ * horizontal trackpad gestures, and mouse/touch drag onto continuous horizontal
+ * movement of the card track across desktop and mobile.
  */
 export function useHorizontalScroll({ total, isZoomed }) {
   const pinRef = useRef(null);
@@ -19,7 +20,9 @@ export function useHorizontalScroll({ total, isZoomed }) {
   const dragState = useRef({
     dragging: false,
     hasDragged: false,
+    pointerType: 'mouse',
     startX: 0,
+    startY: 0,
     startScrollY: 0,
   });
 
@@ -131,27 +134,41 @@ export function useHorizontalScroll({ total, isZoomed }) {
     [total, getMetrics]
   );
 
-  // Support mouse drag & touch swipe horizontally
+  // Support mouse drag (horizontal) & touch swipe (both vertical pan-y native and horizontal dx)
   const handlePointerDown = (e) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     dragState.current = {
       dragging: true,
       hasDragged: false,
+      pointerType: e.pointerType || 'mouse',
       startX: e.clientX,
+      startY: e.clientY,
       startScrollY: window.scrollY,
     };
-    setIsDraggingUI(true);
+    if (e.pointerType === 'mouse') {
+      setIsDraggingUI(true);
+    }
   };
 
   const handlePointerMove = (e) => {
     const d = dragState.current;
     if (!d.dragging) return;
     const dx = e.clientX - d.startX;
-    if (Math.abs(dx) > 6) {
+    const dy = e.clientY - d.startY;
+
+    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
       d.hasDragged = true;
     }
+
+    // For touch devices, vertical swipes use native touch-action: pan-y inertia;
+    // only horizontal touch swipes map dx -> scrollY to avoid fighting native scroll.
+    if (d.pointerType !== 'mouse' && Math.abs(dy) >= Math.abs(dx)) {
+      return;
+    }
+
+    const { maxScroll } = getMetrics();
     window.scrollTo({
-      top: Math.max(0, d.startScrollY - dx * 1.2),
+      top: Math.max(0, Math.min(maxScroll, d.startScrollY - dx * 1.2)),
       behavior: 'auto',
     });
   };
