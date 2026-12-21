@@ -1,0 +1,12 @@
+:root {
+  --mm-bg-dark: #1a1a1a;
+  --mm-bg-charcoal: #222222;
+  --mm-bg-light: #ffffff;
+  --mm-text-light: #ffffff;
+  --mm-text-dark: #1b1b1e;
+  --mm-text-muted: #777777;
+  --mm-border-subtle: rgba(255, 255, 255, 0.25);
+  --mm-transition-slow: 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+  --mm-transition-med: 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  --mm-font-primary: 'pragmatica', 'Graphik', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+}
